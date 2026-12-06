@@ -1090,7 +1090,7 @@ export default function App() {
             <div className="mt-10">
               <div className="border-b-2 border-[#254E7A] pb-3">
                 <h3 className="font-serif text-xl font-bold text-[#F8FAFC]">
-                  Data Cleaning Steps
+                  Data Aggregation Steps
                 </h3>
               </div>
               <div className="mt-4 space-y-4 text-base leading-[1.75] text-[#CBD5E1]">

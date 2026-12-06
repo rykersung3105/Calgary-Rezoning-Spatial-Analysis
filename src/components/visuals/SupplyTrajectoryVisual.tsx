@@ -160,7 +160,7 @@ export const SupplyTrajectoryVisual: React.FC<SupplyTrajectoryVisualProps> = ({
             Aug 2026 Repeal
           </text>
 
-          <text x={xAt(lastIdx)} y={topPadT + 11} textAnchor="end" className="fill-[#94A3B8] font-mono text-[8px]">
+          <text x={partialStartX + 3} y={topPadT + 11} textAnchor="start" className="fill-[#94A3B8] font-mono text-[8px]">
             Partial Q4
           </text>
 
@@ -285,7 +285,7 @@ export const SupplyTrajectoryVisual: React.FC<SupplyTrajectoryVisualProps> = ({
             );
           })}
 
-          {[0, 4, 8, 10, 14, 18, 19].map((idx) => (
+          {[0, 4, 8, 12, 16, 19].map((idx) => (
             <text
               key={idx}
               x={xAt(idx)}
@@ -398,7 +398,7 @@ export const SupplyTrajectoryVisual: React.FC<SupplyTrajectoryVisualProps> = ({
                       median build: {row.medianBuildDays}d
                     </span>
                   </div>
-                  <div className="font-mono text-[11px] text-[#CBD5E1] tabular-nums">
+                  <div className="ml-auto text-right font-mono text-[11px] text-[#CBD5E1] tabular-nums">
                     <strong className="text-[#F8FAFC]">{row.completedTotal.toLocaleString()}</strong> completed ({row.postRepealPct.toFixed(1)}% post-repeal) ·{' '}
                     <span className="text-[#94A3B8]">{row.activePipelineUnits.toLocaleString()} active</span>
                   </div>

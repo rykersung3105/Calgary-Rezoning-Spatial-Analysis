@@ -372,22 +372,22 @@ export const HdbscanClusterVisual: React.FC<HdbscanClusterVisualProps> = ({ bund
                 HDBSCAN Parcel Concentration Summary
               </h4>
               <dl className="mt-3 space-y-2 border-t border-[#233B57] pt-3 font-mono text-xs tabular-nums">
-                <div className="flex justify-between">
+                <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-[#94A3B8]">Established Clusters (min = 5):</dt>
-                  <dd className="font-semibold text-[#84CC6C]">
+                  <dd className="shrink-0 whitespace-nowrap text-right font-semibold text-[#84CC6C]">
                     {bundle.meta.hdbscanEstClusters} ({bundle.meta.hdbscanEstClusteredUnitPct.toFixed(1)}% units)
                   </dd>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-[#94A3B8]">Established Post-Enactment Builds:</dt>
-                  <dd className="text-[#F8FAFC]">
+                  <dd className="shrink-0 whitespace-nowrap text-right text-[#F8FAFC]">
                     {bundle.meta.hdbscanEstPermits.toLocaleString()} permits ·{' '}
                     {bundle.meta.hdbscanEstUnits.toLocaleString()} units
                   </dd>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-[#94A3B8]">Citywide Residential Clusters:</dt>
-                  <dd className="font-semibold text-[#F8FAFC]">
+                  <dd className="shrink-0 whitespace-nowrap text-right font-semibold text-[#F8FAFC]">
                     {bundle.meta.hdbscanCityClusters} ({bundle.meta.hdbscanCityClusteredUnitPct.toFixed(1)}% units)
                   </dd>
                 </div>

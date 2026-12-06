@@ -530,41 +530,13 @@ export const CrossCorrelationVisual: React.FC<CrossCorrelationVisualProps> = ({
           </table>
         </div>
 
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#94A3B8] font-muted">
-          <span>
-            {hoveredCell
-              ? `${hoveredCell.rowLabel} × ${hoveredCell.colLabel}: ρs = ${
-                  hoveredCell.rho >= 0 ? '+' : ''
-                }${hoveredCell.rho.toFixed(3)} (${hoveredCell.p < 0.001 ? 'p < 0.001' : `p = ${hoveredCell.p.toFixed(3)}`})`
-              : 'Hover any cell for exact rank correlation and two-sided p-value.'}
-          </span>
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-3 bg-[#075985]/65 border border-[#1E334D]" />
-              <span>−***</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-3 bg-[#075985]/28 border border-[#1E334D]" />
-              <span>−*</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-3 bg-[#0B1522] border border-[#1E334D]" />
-              <span>NS</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-3 bg-[#991B1B]/25 border border-[#1E334D]" />
-              <span>+*</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-3 bg-[#991B1B]/60 border border-[#1E334D]" />
-              <span>+*** (Fixed)</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-3 bg-[#92400E]/60 border border-[#F59E0B]/40" />
-              <span>+*** (New Carts*)</span>
-            </span>
-          </div>
-        </div>
+        <p className="mt-2.5 text-[11px] text-[#94A3B8] font-muted">
+          {hoveredCell
+            ? `${hoveredCell.rowLabel} × ${hoveredCell.colLabel}: ρs = ${
+                hoveredCell.rho >= 0 ? '+' : ''
+              }${hoveredCell.rho.toFixed(3)} (${hoveredCell.p < 0.001 ? 'p < 0.001' : `p = ${hoveredCell.p.toFixed(3)}`})`
+            : 'Hover any cell for exact rank correlation and two-sided p-value.'}
+        </p>
       </div>
       )}
     </div>

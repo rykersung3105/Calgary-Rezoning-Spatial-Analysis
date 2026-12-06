@@ -480,7 +480,11 @@ export const RegressionLadderVisual: React.FC<RegressionLadderVisualProps> = ({
                 return (
                   <div key={step.label} className="flex items-center justify-between gap-2">
                     <span className="text-[#CBD5E1]">{step.label}</span>
-                    <span className={sig ? 'font-semibold text-[#F59E0B]' : 'text-[#94A3B8]'}>
+                    <span
+                      className={`shrink-0 whitespace-nowrap text-right ${
+                        sig ? 'font-semibold text-[#F59E0B]' : 'text-[#94A3B8]'
+                      }`}
+                    >
                       {formatSigned(step.beta, 3)} ({formatPEq(step.p)})
                     </span>
                   </div>
@@ -521,7 +525,7 @@ export const RegressionLadderVisual: React.FC<RegressionLadderVisualProps> = ({
                         {opt.short}
                       </span>
                       <span
-                        className={`font-mono text-[11px] tabular-nums ${
+                        className={`shrink-0 whitespace-nowrap text-right font-mono text-[11px] tabular-nums ${
                           sig ? 'font-semibold text-[#F59E0B]' : 'text-[#94A3B8]'
                         }`}
                       >

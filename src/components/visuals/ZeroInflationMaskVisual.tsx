@@ -350,23 +350,29 @@ export const ZeroInflationMaskVisual: React.FC<ZeroInflationMaskVisualProps> = (
             </p>
 
             <div className="mt-3 border-t border-[#233B57] pt-3 font-mono text-xs text-[#F1F5F9] tabular-nums space-y-1">
-              <div className="flex justify-between py-0.5">
+              <div className="flex items-baseline justify-between gap-3 py-0.5">
                 <span className="text-[#94A3B8]">Established Communities (Primary):</span>
-                <span className="font-semibold text-[#F8FAFC]">
+                <span className="shrink-0 whitespace-nowrap text-right font-semibold text-[#F8FAFC]">
                   {bundle.meta.establishedCount} ({stats.estMean} Density/1k)
                 </span>
               </div>
-              <div className="flex justify-between py-0.5">
+              <div className="flex items-baseline justify-between gap-3 py-0.5">
                 <span className="text-[#94A3B8]">Strict Core R-CG Blanket Zone:</span>
-                <span>{bundle.meta.establishedRcgCount} communities</span>
+                <span className="shrink-0 whitespace-nowrap text-right">
+                  {bundle.meta.establishedRcgCount} communities
+                </span>
               </div>
-              <div className="flex justify-between py-0.5">
+              <div className="flex items-baseline justify-between gap-3 py-0.5">
                 <span className="text-[#94A3B8]">Greenfield R-G (Clean Regression):</span>
-                <span>{bundle.meta.greenfieldCleanCount} (+6 nascent)</span>
+                <span className="shrink-0 whitespace-nowrap text-right">
+                  {bundle.meta.greenfieldCleanCount} (+6 nascent)
+                </span>
               </div>
-              <div className="flex justify-between py-0.5">
+              <div className="flex items-baseline justify-between gap-3 py-0.5">
                 <span className="text-[#94A3B8]">Clean Citywide ANCOVA Sample:</span>
-                <span className="font-semibold text-[#84CC6C]">N = {bundle.meta.allCleanCount}</span>
+                <span className="shrink-0 whitespace-nowrap text-right font-semibold text-[#84CC6C]">
+                  N = {bundle.meta.allCleanCount}
+                </span>
               </div>
             </div>
           </div>
