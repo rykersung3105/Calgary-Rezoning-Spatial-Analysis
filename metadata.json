@@ -1,0 +1,6 @@
+{
+  "name": "Calgary Blanket Rezoning & Infrastructure Strain — GGR 377 Research Atlas",
+  "description": "Web Pathway spatial-temporal research atlas examining whether 2024–2026 blanket rezoning infill permitting preceded localized infrastructure-related 311 service requests in Calgary.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

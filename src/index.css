@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: "Noto Serif", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #0B1522;
+    color: #F1F5F9;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  h2, h3, h4 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #84CC6C;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-muted {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.editorial-dropcap::first-letter {
+  font-family: var(--font-serif);
+  font-size: 3.1rem;
+  font-weight: 700;
+  line-height: 0.85;
+  float: left;
+  margin-right: 0.65rem;
+  margin-top: 0.25rem;
+  color: #84CC6C;
+}
+
+/* MapLibre dark editorial control overrides */
+.maplibregl-ctrl-bottom-left {
+  bottom: 8px;
+  left: 8px;
+}
+
+.maplibregl-ctrl-scale {
+  background-color: rgba(9, 19, 32, 0.9) !important;
+  border-color: #3B628E !important;
+  border-width: 0 1.5px 1.5px 1.5px !important;
+  color: #F8FAFC !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  padding: 2px 6px !important;
+}
+
+.maplibregl-cooperative-gesture-screen {
+  background: rgba(9, 19, 32, 0.78) !important;
+  color: #F8FAFC !important;
+  font-family: var(--font-sans) !important;
+}
+
+.maplibregl-cooperative-gesture-screen .maplibregl-desktop-message,
+.maplibregl-cooperative-gesture-screen .maplibregl-mobile-message {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  padding: 8px 14px !important;
+  border: 1px solid #3B628E;
+  background: rgba(13, 26, 41, 0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
