@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import type {
   CommunityRecord,
   LisaQuadrant,
@@ -166,13 +166,44 @@ export const HdbscanClusterVisual: React.FC<HdbscanClusterVisualProps> = ({ bund
       const cur = map.get(pt.commCode) || { totalPts: 0, clusteredPts: 0, totalUnits: 0 };
       cur.totalPts += 1;
       cur.totalUnits += pt.units;
-      if (pt.stratumGroup === 'established' ? pt.isClustered : pt.isCityClustered) {
+      if (hdbScope === 'established' ? pt.isClustered : pt.isCityClustered) {
         cur.clusteredPts += 1;
       }
       map.set(pt.commCode, cur);
     }
     return map;
-  }, [bundle.hdbscanPoints]);
+  }, [bundle.hdbscanPoints, hdbScope]);
+
+  const handleSelectComm = useCallback((fid: string) => setSelectedCommCode(fid), []);
+
+  const renderTooltip = useCallback(
+    (fid: string) => {
+      const c = commByCode.get(fid);
+      if (!c) return null;
+      const lisaInfo = c.lisa[outcomeKey];
+      return (
+        <div>
+          <div className="font-semibold text-[#F8FAFC]">{c.name}</div>
+          <div className="text-[10px] text-[#94A3B8] font-muted">
+            {c.isRcgBlanket
+              ? 'Established Core R-CG'
+              : c.isEstablished
+              ? 'Established (Non-R-CG)'
+              : 'Greenfield R-G Suburb'}
+          </div>
+          <div className="mt-1 font-mono text-[10px] text-[#84CC6C] tabular-nums">
+            Density Units: {c.pwMmUnits} ({c.pwMmPer1k.toFixed(1)}/1k)
+          </div>
+          {viewMode === 'lisa' && c.isEstablished && lisaInfo && (
+            <div className="mt-0.5 font-mono text-[10px] text-[#CBD5E1] tabular-nums">
+              LISA: {lisaInfo.q} (p = {lisaInfo.p.toFixed(3)})
+            </div>
+          )}
+        </div>
+      );
+    },
+    [commByCode, outcomeKey, viewMode]
+  );
 
   const activeClusterSummary = activeComm ? commClusterStats.get(activeComm.commCode) : undefined;
 
@@ -271,7 +302,7 @@ export const HdbscanClusterVisual: React.FC<HdbscanClusterVisualProps> = ({ bund
               points={points}
               bounds={bundle.meta.bounds}
               selectedId={selectedCommCode}
-              onSelect={(fid) => setSelectedCommCode(fid)}
+              onSelect={handleSelectComm}
               onHoverChange={setHoveredCommCode}
               bottomLeftNote={
                 viewMode === 'hdbscan'
@@ -282,31 +313,7 @@ export const HdbscanClusterVisual: React.FC<HdbscanClusterVisualProps> = ({ bund
               }
               bottomRightNote="EPSG:32611 · Queen Contiguity"
               ariaLabel="Interactive Calgary map showing HDBSCAN parcel clusters and Bivariate Local Moran's I"
-              renderTooltip={(fid) => {
-                const c = commByCode.get(fid);
-                if (!c) return null;
-                const lisaInfo = c.lisa[outcomeKey];
-                return (
-                  <div>
-                    <div className="font-semibold text-[#F8FAFC]">{c.name}</div>
-                    <div className="text-[10px] text-[#94A3B8] font-muted">
-                      {c.isRcgBlanket
-                        ? 'Established Core R-CG'
-                        : c.isEstablished
-                        ? 'Established (Non-R-CG)'
-                        : 'Greenfield R-G Suburb'}
-                    </div>
-                    <div className="mt-1 font-mono text-[10px] text-[#84CC6C] tabular-nums">
-                      Density Units: {c.pwMmUnits} ({c.pwMmPer1k.toFixed(1)}/1k)
-                    </div>
-                    {viewMode === 'lisa' && c.isEstablished && lisaInfo && (
-                      <div className="mt-0.5 font-mono text-[10px] text-[#CBD5E1] tabular-nums">
-                        LISA: {lisaInfo.q} (p = {lisaInfo.p.toFixed(3)})
-                      </div>
-                    )}
-                  </div>
-                );
-              }}
+              renderTooltip={renderTooltip}
             />
 
             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#233B57] pt-2.5 text-xs text-[#E2E8F0]">

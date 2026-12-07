@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import type {
   CommunityRecord,
   LiveAnalysisBundle,
@@ -128,6 +128,37 @@ export const CrossCorrelationVisual: React.FC<CrossCorrelationVisualProps> = ({
     CCF_SERIES.find((s) => s.key === selectedAsset) ?? CCF_SERIES[0];
   const activeAssetLabel = activeSeriesMeta.label;
 
+  const handleSelectComm = useCallback((fid: string) => setSelectedCommCode(fid), []);
+
+  const renderTooltip = useCallback(
+    (fid: string) => {
+      const c = commByCode.get(fid);
+      if (!c) return null;
+      if (!c.isEstablished) {
+        return (
+          <div>
+            <div className="font-semibold text-[#F8FAFC]">{c.name}</div>
+            <div className="text-[10px] text-[#94A3B8] font-muted">
+              Greenfield (Excluded from Established N = {bundle.meta.establishedCount} CCF)
+            </div>
+          </div>
+        );
+      }
+      const rVal = c.commLagR[selectedAsset]?.[lagIdx] ?? 0;
+      return (
+        <div>
+          <div className="font-semibold text-[#F8FAFC]">{c.name}</div>
+          <div className="text-[10px] text-[#94A3B8] font-muted">{c.sector}</div>
+          <div className="mt-1 font-mono text-[10px] text-[#84CC6C] tabular-nums">
+            r = {rVal >= 0 ? `+${rVal.toFixed(3)}` : rVal.toFixed(3)} at Lag{' '}
+            {selectedLag > 0 ? `+${selectedLag}Q` : `${selectedLag}Q`}
+          </div>
+        </div>
+      );
+    },
+    [bundle.meta.establishedCount, commByCode, lagIdx, selectedAsset, selectedLag]
+  );
+
   // Lag profile SVG geometry
   const yMin = -0.14;
   const yMax = 0.24;
@@ -214,36 +245,12 @@ export const CrossCorrelationVisual: React.FC<CrossCorrelationVisualProps> = ({
               data={mapData}
               bounds={bundle.meta.bounds}
               selectedId={selectedCommCode}
-              onSelect={(fid) => setSelectedCommCode(fid)}
+              onSelect={handleSelectComm}
               onHoverChange={setHoveredCommCode}
               bottomLeftNote={`${activeAssetLabel} · Lag ${selectedLag > 0 ? `+${selectedLag}Q` : `${selectedLag}Q`}`}
               bottomRightNote="Detrended Community Pairs (2022 Q1–2026 Q3)"
               ariaLabel="Interactive Calgary Community District cross-correlation map"
-              renderTooltip={(fid) => {
-                const c = commByCode.get(fid);
-                if (!c) return null;
-                if (!c.isEstablished) {
-                  return (
-                    <div>
-                      <div className="font-semibold text-[#F8FAFC]">{c.name}</div>
-                      <div className="text-[10px] text-[#94A3B8] font-muted">
-                        Greenfield (Excluded from Established N = {bundle.meta.establishedCount} CCF)
-                      </div>
-                    </div>
-                  );
-                }
-                const rVal = c.commLagR[selectedAsset]?.[lagIdx] ?? 0;
-                return (
-                  <div>
-                    <div className="font-semibold text-[#F8FAFC]">{c.name}</div>
-                    <div className="text-[10px] text-[#94A3B8] font-muted">{c.sector}</div>
-                    <div className="mt-1 font-mono text-[10px] text-[#84CC6C] tabular-nums">
-                      r = {rVal >= 0 ? `+${rVal.toFixed(3)}` : rVal.toFixed(3)} at Lag{' '}
-                      {selectedLag > 0 ? `+${selectedLag}Q` : `${selectedLag}Q`}
-                    </div>
-                  </div>
-                );
-              }}
+              renderTooltip={renderTooltip}
             />
 
             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#233B57] pt-2.5 text-xs text-[#E2E8F0]">

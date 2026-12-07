@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import type {
   CommunityRecord,
   LiveAnalysisBundle,
@@ -77,19 +77,49 @@ export const RegressionLadderVisual: React.FC<RegressionLadderVisualProps> = ({
     return map;
   }, [bundle.communities]);
 
-  const inStratum = (c: CommunityRecord): boolean => {
-    if (stratum === 'established176') return c.isEstablished;
-    if (stratum === 'establishedRcg146') return c.isRcgBlanket;
-    if (stratum === 'allClean212') return c.isClean;
-    return !c.isEstablished && c.isClean;
-  };
+  const inStratum = useCallback(
+    (c: CommunityRecord): boolean => {
+      if (stratum === 'established176') return c.isEstablished;
+      if (stratum === 'establishedRcg146') return c.isRcgBlanket;
+      if (stratum === 'allClean212') return c.isClean;
+      return !c.isEstablished && c.isClean;
+    },
+    [stratum]
+  );
 
-  const getGwrRecord = (c: CommunityRecord) => {
-    if (stratum === 'established176') return c.gwrEst[outcome];
-    if (stratum === 'establishedRcg146') return c.gwrRcg?.[outcome];
-    if (stratum === 'allClean212') return c.gwrAll[outcome];
-    return undefined;
-  };
+  const getGwrRecord = useCallback(
+    (c: CommunityRecord) => {
+      if (stratum === 'established176') return c.gwrEst[outcome];
+      if (stratum === 'establishedRcg146') return c.gwrRcg?.[outcome];
+      if (stratum === 'allClean212') return c.gwrAll[outcome];
+      return undefined;
+    },
+    [outcome, stratum]
+  );
+
+  const handleSelectComm = useCallback((fid: string) => setSelectedCommCode(fid), []);
+
+  const renderTooltip = useCallback(
+    (fid: string) => {
+      const c = commByCode.get(fid);
+      if (!c) return null;
+      const g = getGwrRecord(c);
+      return (
+        <div>
+          <div className="font-semibold text-[#F8FAFC]">{c.name}</div>
+          <div className="text-[10px] text-[#94A3B8] font-muted">
+            {c.isEstablished ? 'Established' : 'Greenfield R-G'} · {c.pwMmPer1k.toFixed(1)} Density/1k
+          </div>
+          {g && (
+            <div className="mt-1 font-mono text-[10px] text-[#84CC6C] tabular-nums">
+              Local β₁: {formatSigned(g.localBetaMm, 3)} · R²: {(g.localR2 * 100).toFixed(1)}%
+            </div>
+          )}
+        </div>
+      );
+    },
+    [commByCode, getGwrRecord]
+  );
 
   const mapData: CalgaryFeatureCollection = useMemo(() => {
     const features: CalgaryMapFeature<CalgaryPolygonGeometry | CalgaryMultiPolygonGeometry>[] =
@@ -173,7 +203,7 @@ export const RegressionLadderVisual: React.FC<RegressionLadderVisualProps> = ({
       });
 
     return { type: 'FeatureCollection', features };
-  }, [bundle.communities, mapLayer, outcome, stratum]);
+  }, [bundle.communities, getGwrRecord, inStratum, mapLayer]);
 
   const activeComm = commByCode.get(hoveredCommCode || selectedCommCode);
   const activeGwr = activeComm ? getGwrRecord(activeComm) : undefined;
@@ -291,31 +321,16 @@ export const RegressionLadderVisual: React.FC<RegressionLadderVisualProps> = ({
               data={mapData}
               bounds={bundle.meta.bounds}
               selectedId={selectedCommCode}
-              onSelect={(fid) => setSelectedCommCode(fid)}
+              onSelect={handleSelectComm}
               onHoverChange={setHoveredCommCode}
               bottomLeftNote={`${activeOutcomeMeta.label} · N = ${regEntry.n}`}
               bottomRightNote={
-                gwrSummary ? `GWR Bandwidth: ${gwrSummary.bandwidth} neighbors` : 'kNN-6 Contrast'
+                gwrSummary
+                  ? `GWR Bandwidth: ${gwrSummary.bandwidth} neighbors`
+                  : 'kNN-6 · GWR omitted (N < 40)'
               }
               ariaLabel="Interactive Calgary Community District ANCOVA and GWR map"
-              renderTooltip={(fid) => {
-                const c = commByCode.get(fid);
-                if (!c) return null;
-                const g = getGwrRecord(c);
-                return (
-                  <div>
-                    <div className="font-semibold text-[#F8FAFC]">{c.name}</div>
-                    <div className="text-[10px] text-[#94A3B8] font-muted">
-                      {c.isEstablished ? 'Established' : 'Greenfield R-G'} · {c.pwMmPer1k.toFixed(1)} Density/1k
-                    </div>
-                    {g && (
-                      <div className="mt-1 font-mono text-[10px] text-[#84CC6C] tabular-nums">
-                        Local β₁: {formatSigned(g.localBetaMm, 3)} · R²: {(g.localR2 * 100).toFixed(1)}%
-                      </div>
-                    )}
-                  </div>
-                );
-              }}
+              renderTooltip={renderTooltip}
             />
 
             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#233B57] pt-2.5 text-xs text-[#E2E8F0]">
@@ -397,6 +412,11 @@ export const RegressionLadderVisual: React.FC<RegressionLadderVisualProps> = ({
                 </>
               )}
             </div>
+            {stratum === 'greenfield36' && (
+              <p className="mt-2 text-[11px] text-[#94A3B8] font-muted">
+                Local GWR mapping and the GWR table row are omitted for Greenfield R-G because N = {regEntry.n} sits below the adaptive neighbor minimum bandwidth (k = 40); shading displays Density units/1k alongside global OLS and SEM results.
+              </p>
+            )}
             {mapLayer === 'localBeta' &&
               stratum !== 'greenfield36' &&
               gwrSummary &&
@@ -465,7 +485,7 @@ export const RegressionLadderVisual: React.FC<RegressionLadderVisualProps> = ({
                 : stratum === 'allClean212' && (outcome === 'wats_core' || outcome === 'roads')
                 ? 'All residential pool (N = 212): pooling developing suburban Greenfield subdivisions with Established communities yields modest suburban signals on WATS Core (+0.075, p = 0.010) and Roads (+0.075, p = 0.016).'
                 : stratum === 'greenfield36'
-                ? 'Small-N Greenfield stratum (N = 36, Max VIF = 4.91): controlled SEM slopes remain noisy and statistically non-significant across outcomes.'
+                ? 'Small-N Greenfield stratum (N = 36 < GWR bandwidth minimum k = 40, Max VIF = 4.91): controlled SEM slopes remain noisy and statistically non-significant across outcomes.'
                 : `Effect of completed Density units on ${activeOutcomeMeta.label} before vs. after controlling for baseline demand and urban form.`}
             </p>
 
@@ -493,8 +513,14 @@ export const RegressionLadderVisual: React.FC<RegressionLadderVisualProps> = ({
             </div>
             {regEntry.bivariate.betaMm > 0.1 && outcome !== 'wrs_new_carts' && activeLagPct > 0 && (
               <p className="mt-2.5 text-[11px] text-[#94A3B8] font-muted">
-                Holding pre-policy demand and neighborhood traits constant reduces the raw slope by{' '}
-                <strong className="text-[#F8FAFC]">{Math.min(99, activeLagPct)}%</strong>.
+                {activeLagPct >= 100 ? (
+                  'Holding pre-policy demand and neighborhood traits constant reduces the raw slope to statistical noise (>99% attenuation).'
+                ) : (
+                  <>
+                    Holding pre-policy demand and neighborhood traits constant reduces the raw slope by{' '}
+                    <strong className="text-[#F8FAFC]">{activeLagPct}%</strong>.
+                  </>
+                )}
               </p>
             )}
           </div>

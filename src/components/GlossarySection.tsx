@@ -30,7 +30,7 @@ const SYMBOL_KEY: Array<{ symbol: string; meaning: string }> = [
   { symbol: 'X₂, X₃', meaning: 'Completed Secondary Suites & Multi-Unit Apartments (controls)' },
   { symbol: 'X₄', meaning: 'Pre-Policy Physical 311 Baseline Rate (Jan 2022–Aug 2024)' },
   { symbol: 'X₅', meaning: 'Median Community Building Age (years)' },
-  { symbol: 'X₆', meaning: 'Residential Dwelling Density (parcels / ha)' },
+  { symbol: 'X₆', meaning: 'Log Residential Parcel Density, ln(1 + parcels / ha)' },
   { symbol: 'HDBSCAN', meaning: 'Hierarchical Density-Based Spatial Clustering of exact addresses' },
   { symbol: 'LISA', meaning: 'Bivariate Local Moran’s I quadrants (HH, HL, LH, LL)' },
   { symbol: 'r / ρs / Lag', meaning: 'Quarterly cross-correlation r (-4Q..+4Q) & Partial Spearman ρs' },

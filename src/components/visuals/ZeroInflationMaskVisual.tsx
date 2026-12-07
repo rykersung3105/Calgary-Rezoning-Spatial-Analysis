@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import type { LiveAnalysisBundle } from '../../types/research.ts';
 import {
   CalgaryInteractiveMap,
@@ -32,16 +32,54 @@ export const ZeroInflationMaskVisual: React.FC<ZeroInflationMaskVisualProps> = (
     const estComms = bundle.communities.filter((c) => c.isEstablished);
     const estMean =
       estComms.reduce((s, c) => s + c.pwMmPer1k, 0) / Math.max(1, estComms.length);
+    const policyParcelTotal = bundle.communities.reduce((s, c) => s + c.policyParcels, 0);
     const rcgCount = bundle.communities.filter((c) => c.isRcgBlanket).length;
     const gfCount = bundle.communities.filter((c) => !c.isEstablished).length;
     return {
       cleanCount: cleanComms.length,
       estMean: estMean.toFixed(2),
+      policyParcelTotal,
       rcgCount,
       gfCount,
       nonResCount: bundle.nonResidentialPolygons.length,
     };
   }, [bundle]);
+
+  const renderTooltip = useCallback(
+    (fid: string) => {
+      const c = commMap.get(fid);
+      if (c) {
+        return (
+          <div>
+            <div className="font-semibold text-[#F8FAFC]">{c.name}</div>
+            <div className="text-[10px] text-[#94A3B8] font-muted">
+              {c.isRcgBlanket
+                ? 'Established Core R-CG'
+                : c.isEstablished
+                ? 'Established (Non-R-CG)'
+                : 'Greenfield R-G Suburb'}
+            </div>
+            <div className="mt-1 font-mono text-[10px] text-[#E2E8F0] tabular-nums">
+              Completed Density: {c.pwMmUnits} units ({c.pwMmPer1k.toFixed(1)}/1k)
+            </div>
+          </div>
+        );
+      }
+      const nr = nonResMap.get(fid);
+      if (nr) {
+        return (
+          <div>
+            <div className="font-semibold text-[#F8FAFC]">{nr.name}</div>
+            <div className="mt-1 font-mono text-[10px] text-[#84CC6C]">
+              Masked: {nr.maskReason}
+            </div>
+          </div>
+        );
+      }
+      return null;
+    },
+    [commMap, nonResMap]
+  );
 
   const mapData: CalgaryFeatureCollection = useMemo(() => {
     const threshold =
@@ -156,7 +194,7 @@ export const ZeroInflationMaskVisual: React.FC<ZeroInflationMaskVisualProps> = (
         </div>
 
               <span className="font-mono text-xs text-[#CBD5E1] tabular-nums">
-                {bundle.meta.residentialCommunitiesCount} Residential ({bundle.meta.allCleanCount} Clean) · {stats.nonResCount} Masked Non-Residential
+                {bundle.meta.residentialCommunitiesCount} Residential ({bundle.meta.allCleanCount} Active) · {stats.nonResCount} Masked Non-Residential
               </span>
       </div>
 
@@ -176,38 +214,7 @@ export const ZeroInflationMaskVisual: React.FC<ZeroInflationMaskVisualProps> = (
               }
               bottomRightNote="EPSG:32611 Analysis · City Boundaries"
               ariaLabel="Interactive Calgary map illustrating residential boundary masking and zoning strata"
-              renderTooltip={(fid) => {
-                const c = commMap.get(fid);
-                if (c) {
-                  return (
-                    <div>
-                      <div className="font-semibold text-[#F8FAFC]">{c.name}</div>
-                      <div className="text-[10px] text-[#94A3B8] font-muted">
-                        {c.isRcgBlanket
-                          ? 'Established Core R-CG'
-                          : c.isEstablished
-                          ? 'Established (Non-R-CG)'
-                          : 'Greenfield R-G Suburb'}
-                      </div>
-                      <div className="mt-1 font-mono text-[10px] text-[#E2E8F0] tabular-nums">
-                        Completed Density: {c.pwMmUnits} units ({c.pwMmPer1k.toFixed(1)}/1k)
-                      </div>
-                    </div>
-                  );
-                }
-                const nr = nonResMap.get(fid);
-                if (nr) {
-                  return (
-                    <div>
-                      <div className="font-semibold text-[#F8FAFC]">{nr.name}</div>
-                      <div className="mt-1 font-mono text-[10px] text-[#84CC6C]">
-                        Masked: {nr.maskReason}
-                      </div>
-                    </div>
-                  );
-                }
-                return null;
-              }}
+              renderTooltip={renderTooltip}
             />
 
             <div className="mt-2 flex min-h-[34px] flex-wrap items-center justify-between gap-2 border-t border-[#233B57] pt-2 text-xs text-[#CBD5E1]">
@@ -305,7 +312,7 @@ export const ZeroInflationMaskVisual: React.FC<ZeroInflationMaskVisualProps> = (
               Citywide Community Mean (Occupied Density Units / 1,000 Policy Parcels)
             </p>
             <p className="mt-0.5 text-[11px] text-[#94A3B8] font-muted">
-              Normalized by 2025 community policyParcels ({bundle.meta.totalResidentialParcels.toLocaleString()} residential lots).
+              Normalized by 2025 community policy parcels ({stats.policyParcelTotal.toLocaleString()} policy lots across {bundle.meta.residentialCommunitiesCount} districts).
             </p>
             <div className="mt-3 grid grid-cols-2 gap-4 border-t border-[#233B57] pt-3">
               <div>
@@ -323,7 +330,7 @@ export const ZeroInflationMaskVisual: React.FC<ZeroInflationMaskVisualProps> = (
                   {bundle.meta.maskedMeanMmPer1k.toFixed(2)}
                 </span>
                 <span className="block text-[11px] text-[#94A3B8] font-muted">
-                  Across {stats.cleanCount} clean communities
+                  Across {stats.cleanCount} eligible residential communities
                 </span>
               </div>
             </div>
@@ -363,13 +370,13 @@ export const ZeroInflationMaskVisual: React.FC<ZeroInflationMaskVisualProps> = (
                 </span>
               </div>
               <div className="flex items-baseline justify-between gap-3 py-0.5">
-                <span className="text-[#94A3B8]">Greenfield R-G (Clean Regression):</span>
+                <span className="text-[#94A3B8]">Greenfield R-G (Regression Sample):</span>
                 <span className="shrink-0 whitespace-nowrap text-right">
                   {bundle.meta.greenfieldCleanCount} (+6 nascent)
                 </span>
               </div>
               <div className="flex items-baseline justify-between gap-3 py-0.5">
-                <span className="text-[#94A3B8]">Clean Citywide ANCOVA Sample:</span>
+                <span className="text-[#94A3B8]">Citywide ANCOVA Sample:</span>
                 <span className="shrink-0 whitespace-nowrap text-right font-semibold text-[#84CC6C]">
                   N = {bundle.meta.allCleanCount}
                 </span>
