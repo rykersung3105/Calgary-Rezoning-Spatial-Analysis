@@ -814,7 +814,7 @@ export default function App() {
               <div className="border-b-2 border-[#254E7A] pb-4">
                 <span className="font-display text-sm font-bold uppercase tracking-[0.08em] text-[#84CC6C]">03. Data &amp; Methods</span>
                 <h2 className="mt-2 font-serif text-3xl font-bold text-[#F8FAFC] lg:text-4xl">
-                  Open Data Cleaning, Cohort Aggregation, &amp; Spatial Regression
+                  Open Data Cleaning, Aggregation &amp; Spatial Regression
                 </h2>
               </div>
               <div className="mt-4 space-y-4 text-base leading-[1.75] text-[#CBD5E1]">
@@ -1207,7 +1207,6 @@ export default function App() {
             {/* Map 1 */}
             <EmbeddableFigure
               figureNumber="Map 1"
-              stageLabel="Data Wrangling & Zoning Strata"
               title="Residential District Masking & Zoning Comparison (Established R-CG vs. Greenfield R-G)"
               subtitle="Toggle between all 308 municipal areas, the 218 masked residential districts, and the R-CG blanket rezoning vs. R-G greenfield strata."
               defaultCaption="Map 1: Residential district masking removes 90 non-residential parks, industrial corridors, and airport areas from Calgary’s 308 municipal polygons while separating 176 Established neighborhoods (146 Strict R-CG) from 42 Greenfield subdivisions (36 eligible)."
@@ -1669,7 +1668,7 @@ export default function App() {
                     Discussion of Ethics
                   </span>
                   <h3 className="mt-1 font-serif text-2xl font-bold text-[#F8FAFC]">
-                    Contextual Privacy, Reporting Asymmetries, Ecological Limits &amp; AI Transparency
+                    Privacy, Bias, and AI Considerations
                   </h3>
                 </div>
 
